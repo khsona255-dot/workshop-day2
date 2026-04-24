@@ -1,14 +1,20 @@
-const express =require("express")
-const app =express()
-require("dotenv").config()
+require("dotenv").config();
+const express = require("express");
+const app = express();
 
-const authRoutes =require("./routes/authRoutes")
+const { sequelize } = require("./models");
+const authRoutes = require("./routes/authRoutes");
 
-app.use(express.json())
-app.use("/api", authRoutes)
+app.use(express.json());
 
-app.listen(process.env.PORT,()=>{
-    console.log(`Server running on port ${process.env.PORT}`);
+// ✅ Proper route mounting
+app.use("/", authRoutes);
 
-    
-})
+// DB sync
+sequelize.sync().then(() => {
+  console.log("DB Synced ✅");
+});
+
+app.listen(process.env.PORT, () => {
+  console.log("Server running on port " + process.env.PORT);
+});

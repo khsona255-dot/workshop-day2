@@ -9,7 +9,8 @@ exports.verifyToken = (req, res, next) => {
     return res.status(403).json({ message: "Token not provided" });
   }
 
-  if (token.startsWith("Bearer ")) {
+  // handle Bearer safely
+  if (token && token.startsWith("Bearer ")) {
     token = token.split(" ")[1];
   }
 
@@ -17,19 +18,21 @@ exports.verifyToken = (req, res, next) => {
     const decodedData = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decodedData;
 
-    console.log("Token verified");
+    console.log("Token verified:", decodedData);
 
     next();
   } catch (error) {
     console.log("JWT Error:", error.message);
-    return res.status(401).json({ message: "Invalid token" });
+    return res.status(401).json({ message: "Unauthorized access" });
   }
 };
 
-exports.isAdmin = (req, res, next) => {
-  if (req.user.role === "admin") {
+// 🔥 Role-based authorization
+exports.authorize = (roles) => {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ message: "Access denied" });
+    }
     next();
-  } else {
-    return res.status(403).json({ message: "Only admin can access" });
-  }
+  };
 };

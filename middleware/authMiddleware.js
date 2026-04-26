@@ -27,7 +27,7 @@ exports.verifyToken = (req, res, next) => {
   }
 };
 
-// 🔥 Role-based authorization
+//  Role-based authorization
 exports.authorize = (roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
